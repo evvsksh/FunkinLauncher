@@ -6,7 +6,7 @@ A Friday Night Funkin' mods launcher, powered by GameBanana.
 cargo run --release
 ```
 
-# Environment
+## Environment
 The following environment variables are available:
 | Variable | Description |
 | --- | --- |
