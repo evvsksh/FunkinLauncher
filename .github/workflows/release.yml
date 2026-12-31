@@ -71,15 +71,12 @@ jobs:
         env:
           VERSION: ${{ needs.version.outputs.version }}
 
-      - run: cargo build --release --target "$TARGET"
-        shell: bash
-        env:
-          TARGET: ${{ matrix.target }}
-
       - if: matrix.target == 'x86_64-unknown-linux-gnu'
         run: |
-          chmod 755 "$HOME/.cache/.cargo-packager/AppImage/AppRun-x86_64"
-          cargo packager --release --target "$TARGET" --formats "$FORMAT"
+          if ! cargo packager --release --target "$TARGET" --formats "$FORMAT"; then
+            chmod 755 "$HOME/.cache/.cargo-packager/AppImage/AppRun-x86_64"
+            cargo packager --release --target "$TARGET" --formats "$FORMAT"
+          fi
         shell: bash
         env:
           TARGET: ${{ matrix.target }}
