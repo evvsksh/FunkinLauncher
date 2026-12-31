@@ -178,7 +178,7 @@ impl Launcher {
         let runtime = self.runtime.clone();
         let app = cx.to_async();
         let window_handle = window.window_handle();
-        cx.hide();
+        window.minimize_window();
         let game =
             runtime.spawn(async move { game::run(id, title, program, custom_wine, stop).await });
         app.spawn(async move |cx| {
