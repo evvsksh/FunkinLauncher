@@ -1,0 +1,42 @@
+[package]
+name = "funkinlauncher"
+version = "0.1.0" # version is handled by the release workflow
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+reqwest = { version = "0.13.5", features = ["json", "stream", "rustls", "form"] }
+gpui = "0.3.0"
+gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "rt-multi-thread", "sync", "time", "process"]  }
+futures-util = "0.3"
+rusqlite = { version = "0.44", features = ["bundled"] }
+dirs = "6"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+smallvec = "1"
+md-5 = "0.10"
+hivepack = { version = "0.14", default-features = false, features = ["extract", "open", "rar"] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true
+
+[package.metadata.packager]
+product-name = "Funkin Launcher"
+identifier = "dev.evvsk.funkinlauncher"
+category = "Utility"
+icons = ["assets/logo.ico", "assets/logo.png"]
+out-dir = "dist"
+before-packaging-command = "cargo build --release"

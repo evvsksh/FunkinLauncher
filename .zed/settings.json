@@ -1,0 +1,11 @@
+{
+  "lsp": {
+    "rust-analyzer": {
+      "settings": {
+        "diagnostics.disabled": [
+          "unlinked-file"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,127 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      version_tag: ${{ steps.version.outputs.version_tag }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: version
+        uses: paulhatch/semantic-version@v6
+        with:
+          tag_prefix: "v"
+          major_pattern: "/\\[major\\]/"
+          minor_pattern: "/\\[minor\\]/"
+          patch_pattern: "/\\[patch\\]/"
+          version_format: "${major}.${minor}.${patch}"
+
+  build:
+    name: Build (${{ matrix.target }})
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            format: appimage
+          - os: windows-2022
+            target: x86_64-pc-windows-msvc
+            format: nsis
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          target: ${{ matrix.target }}
+          build-warnings: allow
+
+      - if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y file patchelf libfuse2 \
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev \
+            libxcb1-dev libfontconfig-dev libfreetype-dev libvulkan-dev
+
+      - run: cargo install cargo-packager cargo-edit --locked
+
+      - run: cargo set-version "$VERSION"
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+
+      - run: cargo build --release --target "$TARGET"
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+
+      - if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: |
+          chmod 755 "$HOME/.cache/.cargo-packager/AppImage/AppRun-x86_64"
+          cargo packager --release --target "$TARGET" --formats "$FORMAT"
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          FORMAT: ${{ matrix.format }}
+
+      - if: matrix.target == 'x86_64-pc-windows-msvc'
+        run: cargo packager --release --target "$TARGET" --formats "$FORMAT"
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          FORMAT: ${{ matrix.format }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FunkinLauncher-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    name: Release
+    needs: [version, build]
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.version.outputs.version_tag }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ needs.version.outputs.version_tag }}
+          generate_release_notes: true
+          make_latest: true
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: dist/*
+
+      - uses: geekyeggo/delete-artifact@v6
+        with:
+          name: FunkinLauncher-*
