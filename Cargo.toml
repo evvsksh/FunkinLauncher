@@ -36,7 +36,11 @@ strip = true
 [package.metadata.packager]
 product-name = "Funkin Launcher"
 identifier = "dev.evvsk.funkinlauncher"
+copyright = "Funkin Launcher"
 category = "Utility"
 icons = ["assets/logo.ico", "assets/logo.png"]
 out-dir = "dist"
 before-packaging-command = "cargo build --release"
+
+[package.metadata.packager.nsis]
+installer-icon = "assets/logo.ico"
