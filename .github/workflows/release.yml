@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -16,6 +15,7 @@ concurrency:
 
 jobs:
   version:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -32,7 +32,6 @@ jobs:
           tag_prefix: "v"
           major_pattern: "/\\[major\\]/"
           minor_pattern: "/\\[minor\\]/"
-          patch_pattern: "/\\[patch\\]/"
           version_format: "${major}.${minor}.${patch}"
 
   build:
