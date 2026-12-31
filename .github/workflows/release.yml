@@ -71,6 +71,11 @@ jobs:
         env:
           VERSION: ${{ needs.version.outputs.version }}
 
+      - run: cargo build --release --target "$TARGET"
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+
       - if: matrix.target == 'x86_64-unknown-linux-gnu'
         run: |
           if ! cargo packager --release --target "$TARGET" --formats "$FORMAT"; then
