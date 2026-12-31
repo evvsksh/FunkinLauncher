@@ -31,6 +31,26 @@ pub fn logs_dir() -> PathBuf {
     root().join("logs")
 }
 
+pub fn pids_file() -> PathBuf { root().join("pids.txt") }
+
+pub fn read_live_pids() -> Vec<(u64, u32)> {
+    let path = pids_file();
+    let content = std::fs::read_to_string(&path).unwrap_or_default();
+    let mut live = Vec::new();
+    for line in content.lines() {
+        let Some((id, pid)) = line.split_once(' ') else { continue };
+        let (Ok(id), Ok(pid)) = (id.parse::<u64>(), pid.parse::<u32>()) else { continue };
+        #[cfg(target_os = "linux")]
+        let alive = PathBuf::from(format!("/proc/{pid}")).is_dir();
+        #[cfg(not(target_os = "linux"))]
+        let alive = false;
+        if alive { live.push((id, pid)); }
+    }
+    let data = live.iter().map(|(id,pid)| format!("{id} {pid}\n")).collect::<String>();
+    let _ = std::fs::write(path, data);
+    live
+}
+
 pub fn now() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)

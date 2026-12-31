@@ -172,11 +172,13 @@ impl Launcher {
             tracing::warn!(%error, "could not save play time");
         }
         let title = entry.info.name.clone();
-        let (_, stop) = oneshot::channel::<()>();
+        let (stop_sender, stop) = oneshot::channel::<()>();
+        self.running.insert(id, Some(stop_sender));
         self.game_active.store(true, Relaxed);
         let game_active = self.game_active.clone();
         let runtime = self.runtime.clone();
         let app = cx.to_async();
+        let entity = cx.entity();
         let window_handle = window.window_handle();
         window.minimize_window();
         let game =
@@ -190,6 +192,10 @@ impl Launcher {
                 }
             };
             game_active.store(false, Relaxed);
+            entity.update(cx, |this, cx| {
+                this.running.remove(&id);
+                cx.notify();
+            });
             if report.is_some() {
                 tracing::info!("game exited with a crash report");
             }

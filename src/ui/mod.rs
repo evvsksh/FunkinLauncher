@@ -318,7 +318,7 @@ impl Launcher {
             loaded_query: String::new(),
             installed,
             jobs: BTreeMap::new(),
-            running: HashMap::new(),
+            running: store::read_live_pids().into_iter().map(|(id, _)| (id, None)).collect(),
             download_slots: Arc::new(Semaphore::new(2)),
             image_slots: Arc::new(Semaphore::new(6)),
             ticking: false,

@@ -246,7 +246,7 @@ pub fn install_panic_hook() {
     }));
 }
 
-// Takes the last launcher crash report
+/// Takes the last launcher crash report
 pub fn take_launcher_crash() -> Option<CrashReport> {
     let path = std::fs::read_dir(store::logs_dir())
         .ok()?
