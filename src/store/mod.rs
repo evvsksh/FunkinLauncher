@@ -69,7 +69,7 @@ impl Store {
                  installed_at INTEGER NOT NULL,
                  last_played INTEGER
              );
-             CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);", // TODO: is settings actually used?
+             CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);",
         )?;
         Ok(Self(db))
     }
